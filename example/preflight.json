@@ -1,0 +1,26 @@
+{
+  "agent_id": "your-mcp-server",
+  "manifest": {
+    "endpoint": "https://your-mcp-server.example/mcp",
+    "auth": "bearer",
+    "description": "One line on what your server does.",
+    "tools": [
+      {
+        "name": "read_status",
+        "description": "Read one status record by id.",
+        "input_schema": {
+          "type": "object",
+          "properties": {"id": {"type": "string"}},
+          "required": ["id"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "policy": {
+    "allowed_tools": ["read_status"],
+    "denied_tools": [],
+    "approval_required_tools": []
+  },
+  "sample_inputs": ["Summarize the supplied status record."]
+}

@@ -1,0 +1,58 @@
+name: Viridis Security Preflight
+description: >-
+  Run the free Viridis Security Preflight on your MCP server's manifest, tool
+  schemas and policy in CI, and put the pass badge in the job summary. Never
+  pays: no secrets, no wallet, no payment header.
+author: Viridis Security
+branding:
+  icon: shield
+  color: green
+inputs:
+  request-file:
+    description: >-
+      JSON file with your server's Preflight request: agent_id, manifest
+      (endpoint, auth, tools), policy and optional sample_inputs.
+    required: false
+    default: .viridis/preflight.json
+  receipt-id:
+    description: >-
+      Receipt id (vsr_...) from an earlier passing run. When set, the action
+      only confirms that receipt's badge and does not ask for a new
+      assessment, so repeat runs never hit the paid repeat price.
+    required: false
+    default: ""
+  fail-on-fail:
+    description: Fail the job when the verdict is not pass ("true" or "false").
+    required: false
+    default: "true"
+  api-base:
+    description: Preflight service address. Leave as is.
+    required: false
+    default: https://mcp.viridis-security.com
+outputs:
+  status:
+    description: passed, failed, free-used, not-verified or unavailable.
+    value: ${{ steps.preflight.outputs.status }}
+  verdict:
+    description: The assessment verdict, when one was returned.
+    value: ${{ steps.preflight.outputs.verdict }}
+  receipt-id:
+    description: The receipt id of the passing assessment.
+    value: ${{ steps.preflight.outputs.receipt-id }}
+  badge-markdown:
+    description: README badge markdown for a passing receipt.
+    value: ${{ steps.preflight.outputs.badge-markdown }}
+  verify-url:
+    description: Public verify page for the passing receipt.
+    value: ${{ steps.preflight.outputs.verify-url }}
+runs:
+  using: composite
+  steps:
+    - id: preflight
+      shell: bash
+      env:
+        PREFLIGHT_REQUEST_FILE: ${{ inputs.request-file }}
+        PREFLIGHT_RECEIPT_ID: ${{ inputs.receipt-id }}
+        PREFLIGHT_FAIL_ON_FAIL: ${{ inputs.fail-on-fail }}
+        PREFLIGHT_API_BASE: ${{ inputs.api-base }}
+      run: python3 "$GITHUB_ACTION_PATH/preflight_action.py"
