@@ -98,3 +98,7 @@ The job fails only for a returned non-pass verdict (when `fail-on-fail` is
 `true`), a receipt that does not verify, or a request file that is missing or
 still holds the example endpoint. If the service cannot be reached, the step
 warns and the job carries on.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
